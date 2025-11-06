@@ -16,44 +16,22 @@ module.exports = function () {
       usePnpm: true,
       scenarios: [
         {
-          name: 'ember-lts-3.28',
-          npm: {
-            devDependencies: {
-              'ember-cli': '~3.28.0',
-              'ember-data': '~4.4.0',
-              'ember-source': '~3.28.0',
-              'ember-qunit': '~6.0.0',
-              '@ember/test-helpers': '~2.7.0',
-            },
-          },
-        },
-        {
-          name: 'ember-lts-4.4',
-          npm: {
-            devDependencies: {
-              'ember-cli': '~4.4.0',
-              'ember-data': '~4.4.0',
-              'ember-source': '~4.4.0',
-            },
-          },
-        },
-        {
-          name: 'ember-lts-4.8',
-          npm: {
-            devDependencies: {
-              'ember-cli': '~4.8.0',
-              'ember-data': '~4.8.2',
-              'ember-source': '~4.8.0',
-            },
-          },
-        },
-        {
           name: 'ember-lts-4.12',
           npm: {
             devDependencies: {
               'ember-cli': '~4.12.0',
               'ember-source': '~4.12.0',
               'ember-data': '~4.12.1',
+            },
+          },
+        },
+        {
+          name: 'ember-lts-5.4',
+          npm: {
+            devDependencies: {
+              'ember-cli': '~5.4.0',
+              'ember-source': '~5.4.0',
+              'ember-data': '~5.3.0',
             },
           },
         },
@@ -68,11 +46,21 @@ module.exports = function () {
           },
         },
         {
-          name: 'ember-6.0',
+          name: 'ember-lts-5.12',
           npm: {
             devDependencies: {
-              'ember-cli': '~6.0.0',
-              'ember-source': '~6.0.0',
+              'ember-cli': '~5.12.0',
+              'ember-source': '~5.12.0',
+              'ember-data': '~5.3.0',
+            },
+          },
+        },
+        {
+          name: 'ember-lts-6.4',
+          npm: {
+            devDependencies: {
+              'ember-cli': '~6.4.0',
+              'ember-source': '~6.4.0',
               'ember-data': '~5.3.0',
             },
           },

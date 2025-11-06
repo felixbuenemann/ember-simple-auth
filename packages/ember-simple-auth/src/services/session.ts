@@ -11,7 +11,8 @@ import {
   handleSessionInvalidated,
 } from '../-internals/routing';
 import type Transition from '@ember/routing/transition';
-import { alias } from '@ember/object/computed';
+import { alias, readOnly } from '@ember/object/computed';
+import type EsaBaseSessionStore from '../session-stores/base';
 
 const SESSION_DATA_KEY_PREFIX = /^data\./;
 
@@ -26,18 +27,33 @@ function assertSetupHasBeenCalled(isSetupCalled: boolean) {
 
 type RouteOrCallback = string | (() => void);
 
-type InternalSessionMock = {
+type InternalSessionMock<Data> = {
   isAuthenticated: boolean;
-  content: { authenticated: Record<string, string> };
+  content: Data;
   store: unknown;
   attemptedTransition: null;
   on: (event: 'authenticationSucceeded' | 'invalidationSucceeded', cb: () => void) => void;
-  authenticate: (authenticator: string, ...args: any[]) => void;
-  invalidate: (...args: any[]) => void;
+  authenticate: (authenticator: string, ...args: any[]) => Promise<void>;
+  invalidate: (...args: any[]) => Promise<void>;
   requireAuthentication: (transition: Transition, routeOrCallback: RouteOrCallback) => boolean;
   prohibitAuthentication: (routeOrCallback: RouteOrCallback) => boolean;
   restore: () => Promise<void>;
   set(key: string, value: any): void;
+  setRedirectTarget: EsaBaseSessionStore['setRedirectTarget'];
+  getRedirectTarget: EsaBaseSessionStore['getRedirectTarget'];
+  clearRedirectTarget: EsaBaseSessionStore['clearRedirectTarget'];
+};
+
+export type ExtraAuthenticationArgs = {
+  redirectTarget?: string;
+  [key: string]: unknown;
+};
+
+export type DefaultDataShape = {
+  authenticated: {
+    authenticator: string;
+    [key: string]: string;
+  };
 };
 
 /**
@@ -48,7 +64,7 @@ type InternalSessionMock = {
   ```js
   // app/components/login-form.js
   import Component from '@ember/component';
-  import { inject as service } from '@ember/service';
+  import { service } from '@ember/service';
 
   export default class LoginFormComponent extends Component {
     &#64;service session;
@@ -59,13 +75,13 @@ type InternalSessionMock = {
   @extends Service
   @public
 */
-export default class SessionService extends Service {
-  session: InternalSessionMock;
+export default class SessionService<Data = DefaultDataShape> extends Service {
+  session: InternalSessionMock<Data>;
 
   constructor(owner: any) {
     super(owner);
 
-    this.session = owner.lookup('session:main') as InternalSessionMock;
+    this.session = owner.lookup('session:main');
   }
 
   /**
@@ -83,9 +99,7 @@ export default class SessionService extends Service {
     @default false
     @public
   */
-  get isAuthenticated() {
-    return this.session.isAuthenticated;
-  }
+  @readOnly('session.isAuthenticated') declare isAuthenticated: boolean;
 
   /**
     The current session data as a plain object. The
@@ -102,9 +116,7 @@ export default class SessionService extends Service {
     @default { authenticated: {} }
     @public
   */
-  get data() {
-    return this.session.content;
-  }
+  @readOnly('session.content') declare data: Data;
 
   /**
     The session store.
@@ -116,9 +128,7 @@ export default class SessionService extends Service {
     @default null
     @public
   */
-  get store() {
-    return this.session.store;
-  }
+  @readOnly('session.store') declare store: unknown;
 
   /**
     A previously attempted but intercepted transition (e.g. by the
@@ -235,9 +245,13 @@ export default class SessionService extends Service {
     @return {Boolean} true when the session is authenticated, false otherwise
     @public
   */
-  requireAuthentication(transition: Transition, routeOrCallback: RouteOrCallback) {
+  requireAuthentication(
+    transition: Transition,
+    routeOrCallback: RouteOrCallback,
+    extraArgs: ExtraAuthenticationArgs = {}
+  ) {
     assertSetupHasBeenCalled(this._setupIsCalled);
-    let isAuthenticated = requireAuthentication(getOwner(this), transition);
+    let isAuthenticated = requireAuthentication(getOwner(this), transition, extraArgs);
     if (!isAuthenticated) {
       if (typeof routeOrCallback === 'string') {
         triggerAuthentication(getOwner(this), routeOrCallback);

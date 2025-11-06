@@ -1,4 +1,4 @@
-import { inject as service } from '@ember/service';
+import { service } from '@ember/service';
 import Component from '@glimmer/component';
 import config from '../config/environment';
 import { action } from '@ember/object';
@@ -25,8 +25,7 @@ export default class LoginFormComponent extends Component {
         this.session.set('store.cookieExpirationTime', null);
       }
     } catch (response) {
-      let responseBody = await response.clone().json();
-      this.errorMessage = responseBody;
+      this.errorMessage = response.responseJSON.error;
     }
   }
 

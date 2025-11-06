@@ -13,7 +13,7 @@ __[![Discord](https://img.shields.io/discord/480462759797063690.svg?logo=discord
 > Ember Simple Auth was written and is maintained by [Mainmatter](https://mainmatter.com) and contributors.
 > We offer consulting, training, and team augmentation for Ember.js – check out our [website](https://mainmatter.com/ember-consulting/) to learn more!
 
-#  Ember Simple Auth
+# Ember Simple Auth
 
 ![Logo](http://ember-simple-auth.com/images/logo.png)
 
@@ -127,6 +127,12 @@ due to ESA using initializers. Consult with the guide in order to fix them
 as well as prepare yourself for v5 release which will make it **required**.
 [v4 upgrade guide](guides/upgrade-to-v4.md).
 
+### Upgrading to 7.0 release?
+
+The 7.0 release introduces a **breaking** change, it no longer automatically provides a session service and a default session-store. You have explicitly import these files instead.
+Additional semi-breaking change is how classes provided by us are extended.
+Please see the guide [v7 upgrade guide](guides/upgrade-to-v7.md).
+
 ## Walkthrough
 
 Once the library is installed, import a session service and a session-store inside your application__.
@@ -145,6 +151,21 @@ import AdaptiveStore from 'ember-simple-auth/session-stores/adaptive';
 export default class SessionStore extends AdaptiveStore {}
 ```
 
+#### Optional Generic `Data` argument.
+
+```ts
+import Service from 'ember-simple-auth/services/session';
+
+type Data = {
+  authenticated: {
+    // Any data your authenticators return
+    id: string;
+  }
+}
+
+export default class SessionService extends Service<Data> {}
+```
+
 then __the session service can be injected wherever
 needed in the application__. In order to display login/logout buttons depending
 on the current session state, inject the service into the respective controller
@@ -155,7 +176,7 @@ in the template__:
 ```js
 // app/controllers/application.js
 import Controller from '@ember/controller';
-import { inject as service } from '@ember/service';
+import { service } from '@ember/service';
 
 export default class ApplicationController extends Controller {
   @service session;
@@ -186,7 +207,7 @@ to invalidate the session__ and log the user out:
 ```js
 // app/controllers/application.js
 import Controller from '@ember/controller';
-import { inject as service } from '@ember/service';
+import { service } from '@ember/service';
 import { action } from "@ember/object";
 
 export default class ApplicationController extends Controller {
@@ -237,7 +258,7 @@ the __session can be authenticated with the
 ```js
 // app/controllers/login.js
 import Controller from '@ember/controller';
-import { inject as service } from '@ember/service';
+import { service } from '@ember/service';
 import { action } from "@ember/object";
 import { tracked } from "@glimmer/tracking";
 
@@ -280,7 +301,7 @@ method in the respective route's  `beforeModel` method:
 ```js
 // app/routes/authenticated.js
 import Route from '@ember/routing/route';
-import { inject as service } from '@ember/service';
+import { service } from '@ember/service';
 
 export default class AuthenticatedRoute extends Route {
   @service session;
@@ -324,13 +345,13 @@ method in the respective route's `beforeModel` method:
 ```js
 // app/routes/login.js
 import Route from '@ember/routing/route';
-import { inject as service } from '@ember/service';
+import { service } from '@ember/service';
 
 export default class LoginRoute extends Route {
   @service session;
 
   beforeModel(transition) {
-    this.get('session').prohibitAuthentication('index');
+    this.session.prohibitAuthentication('index');
   }
 }
 ```
@@ -357,7 +378,7 @@ authentication/authorization data, e.g. a token:
 // app/adapters/application.js
 import JSONAPIAdapter from '@ember-data/adapter/json-api';
 import { computed } from '@ember/object';
-import { inject as service } from '@ember/service';
+import { service } from '@ember/service';
 
 export default class ApplicationAdapter extends JSONAPIAdapter {
   @service session;
@@ -651,13 +672,13 @@ done by passing a callback instead of a route name to the session service's
 ```js
 // my-engine/addon/routes/index.js
 import Route from '@ember/routing/route';
-import { inject as service } from '@ember/service';
+import { service } from '@ember/service';
 
 export default class IndexRoute extends Route {
   @service session;
 
   beforeModel(transition) {
-    this.get('session').requireAuthentication(transition, () => this.transitionToExternal('login'));
+    this.session.requireAuthentication(transition, () => this.transitionToExternal('login'));
   },
 }
 ```

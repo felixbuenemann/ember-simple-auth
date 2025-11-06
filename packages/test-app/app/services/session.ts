@@ -1,8 +1,14 @@
-import { inject as service } from '@ember/service';
+import { service } from '@ember/service';
 import Session from 'ember-simple-auth/services/session';
 
-export default class SessionService extends Session {
-  @service sessionAccount: any;
+type Data = {
+  authenticated: {
+    id: string;
+  };
+};
+
+export default class SessionService extends Session<Data> {
+  @service declare sessionAccount: any;
 
   handleAuthentication(routeAfterInvalidation: string) {
     super.handleAuthentication(routeAfterInvalidation);
